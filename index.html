@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PaperAndIdeaLab · 21+ Party Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#08070a; --ink2:#15110c; --gold:#d4af37; --gold-hi:#f3dc8a; --gold-lo:#8a6b1c; --cream:#f4ead0;
+  --serif:"Cormorant Garamond","Songti TC","Noto Serif TC",Georgia,serif;
+  --sans:"Jost","PingFang HK","Noto Sans TC",system-ui,sans-serif;
+  --r:0.714; /* 卡牌闊高比，載入圖片後自動更新 */
+  --goldgrad:linear-gradient(135deg,var(--gold-lo),var(--gold-hi) 45%,var(--gold) 60%,var(--gold-lo));
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--ink);color:var(--cream);font-family:var(--sans);overflow:hidden;overscroll-behavior:none}
+body{
+  display:flex;flex-direction:column;align-items:center;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:radial-gradient(ellipse at 50% 30%,#241a0a 0%,var(--ink) 65%);
+}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+
+header{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px;min-height:52px}
+.brand{font-family:var(--serif);font-weight:700;font-size:clamp(15px,2.4vw,20px);letter-spacing:.08em;background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.help{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--gold);background:rgba(212,175,55,.08);color:var(--gold-hi);font:700 20px var(--serif)}
+.help:active{background:rgba(212,175,55,.25)}
+
+main{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:4px 16px}
+.card{
+  position:relative;cursor:pointer;
+  height:min(100%, calc(92vw / var(--r)));
+  aspect-ratio:var(--r);
+  max-width:100%;
+  perspective:1200px;
+}
+.face{
+  position:absolute;inset:0;border-radius:18px;overflow:hidden;
+  border:2px solid var(--gold);
+  box-shadow:0 0 0 1px #000,0 18px 50px rgba(0,0,0,.7),0 0 40px rgba(212,175,55,.18);
+  background:var(--ink2);
+}
+/* 裁走邊緣白邊：外框 overflow hidden + 置中放大 */
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transform:scale(1.06);transform-origin:50% 50%;display:block;user-select:none;-webkit-user-drag:none}
+.face img.broken{display:none}
+.missing{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:13px;color:var(--gold-hi);word-break:break-all}
+.face img.broken + .missing{display:flex}
+
+.card.enter{animation:deal .38s cubic-bezier(.2,.8,.25,1)}
+@keyframes deal{from{opacity:0;transform:translateY(24px) rotateX(14deg) scale(.96)}to{opacity:1;transform:none}}
+
+/* 牌背 */
+.back{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(8px,2.4vh,20px);
+  background:radial-gradient(circle at 50% 40%,#1d1508,#050405 75%)}
+.back::before,.back::after{content:"";position:absolute;inset:12px;border:1px solid var(--gold-lo);border-radius:11px;pointer-events:none}
+.back::after{inset:20px;border-color:rgba(212,175,55,.35)}
+.back .lab{font-family:var(--serif);font-weight:700;font-size:clamp(22px,5.4vh,40px);line-height:1.1;letter-spacing:.04em;background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 28px}
+.back .age{font-family:var(--serif);font-weight:700;font-size:clamp(64px,17vh,130px);line-height:1;background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(212,175,55,.35))}
+.back .ed{font-size:clamp(11px,2vh,15px);letter-spacing:.32em;color:var(--gold-hi);text-transform:uppercase}
+.back .tap{margin-top:clamp(4px,2vh,16px);font-size:clamp(11px,1.9vh,14px);letter-spacing:.3em;color:var(--cream);opacity:.85;animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+footer{width:100%;max-width:560px;padding:8px 16px 14px;display:flex;flex-direction:column;gap:10px}
+.prog{display:flex;align-items:center;gap:12px}
+.count{font-family:var(--serif);font-weight:700;font-size:20px;color:var(--gold-hi);white-space:nowrap;min-width:116px}
+.bar{flex:1;height:4px;border-radius:4px;background:rgba(212,175,55,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--goldgrad);transition:width .35s}
+.btns{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}
+.btn{height:48px;border-radius:999px;font-weight:500;letter-spacing:.06em;font-size:15px;border:1.5px solid var(--gold);background:transparent;color:var(--gold-hi)}
+.btn:active{transform:scale(.98)}
+.btn.main{background:var(--goldgrad);color:#1a1204;border-color:transparent;font-weight:500}
+.btn:disabled{opacity:.4;cursor:default}
+
+/* 說明書彈窗 */
+.modal{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.92);padding:calc(env(safe-area-inset-top) + 56px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+.modal.open{display:flex}
+.close{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:14px;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--gold);background:#0c0a06;color:var(--gold-hi);font-size:22px}
+.page{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;touch-action:pan-y}
+.sheet{flex:1;min-width:0;height:100%;display:flex;align-items:center;justify-content:center}
+.sheet img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;border:1px solid var(--gold-lo)}
+.nav{width:44px;height:44px;flex:none;border-radius:50%;border:1.5px solid var(--gold);background:rgba(212,175,55,.08);color:var(--gold-hi);font-size:22px}
+.nav:disabled{opacity:.25}
+.dots{padding-top:10px;color:var(--gold-hi);font-family:var(--serif);font-weight:700;font-size:16px;letter-spacing:.1em}
+
+/* 橫屏：卡牌同控制並排 */
+@media (orientation:landscape) and (max-height:620px){
+  body{display:grid;grid-template-columns:1fr minmax(240px,320px);grid-template-rows:auto 1fr;}
+  header{grid-column:1 / -1}
+  main{grid-column:1;grid-row:2;padding:0 8px 10px}
+  footer{grid-column:2;grid-row:2;align-self:center;max-width:none}
+  .card{height:100%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">PaperAndIdeaLab</div>
+  <button class="help" id="helpBtn" aria-label="玩法說明">?</button>
+</header>
+
+<main>
+  <div class="card" id="card" role="button" tabindex="0" aria-label="牌堆，撳一下抽牌">
+    <div class="face back" id="backFace">
+      <div class="lab">PaperAndIdeaLab</div>
+      <div class="age">21+</div>
+      <div class="ed">Party Edition</div>
+      <div class="tap">TAP TO START</div>
+    </div>
+    <div class="face" id="cardFace" hidden>
+      <img id="cardImg" alt="">
+      <div class="missing" id="missing"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="prog">
+    <div class="count" id="count">Card 0 / 52</div>
+    <div class="bar"><i id="barFill"></i></div>
+  </div>
+  <div class="btns">
+    <button class="btn" id="shuffleBtn">Shuffle Deck</button>
+    <button class="btn main" id="nextBtn">Next Card</button>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="玩法說明">
+  <button class="close" id="closeBtn" aria-label="關閉">×</button>
+  <div class="page" id="page">
+    <button class="nav" id="prevPage" aria-label="上一頁">‹</button>
+    <div class="sheet"><img id="sheetImg" alt="玩法說明"></div>
+    <button class="nav" id="nextPage" aria-label="下一頁">›</button>
+  </div>
+  <div class="dots" id="dots">1 / 2</div>
+</div>
+
+<script>
+/* ============ 圖片路徑設定（對照／微調呢度） ============
+   檔名可直接寫原樣（含空格、括號、中文都得）。
+   載入時會用 src() 逐段 encodeURIComponent，所以唔使自己轉 %20。
+   你嘅實際檔名如果唔同，只需改 CARD_FILES 呢個陣列。 */
+const CARD_FILES = [
+  "Cards/card-01.png","Cards/card-02.png","Cards/card-03.png","Cards/card-04.png",
+  "Cards/card-05.png","Cards/card-06.png","Cards/card-07.png","Cards/card-08.png",
+  "Cards/card-09.png","Cards/card-10.png","Cards/card-11.png","Cards/card-12.png",
+  "Cards/card-13.png","Cards/card-14.png","Cards/card-15.png","Cards/card-16.png",
+  "Cards/card-17.png","Cards/card-18.png","Cards/card-19.png","Cards/card-20.png",
+  "Cards/card-21.png","Cards/card-22.png","Cards/card-23.png","Cards/card-24.png",
+  "Cards/card-25.png","Cards/card-26.png","Cards/card-27.png","Cards/card-28.png",
+  "Cards/card-29.png","Cards/card-30.png","Cards/card-31.png","Cards/card-32.png",
+  "Cards/card-33.png","Cards/card-34.png","Cards/card-35.png","Cards/card-36.png",
+  "Cards/card-37.png","Cards/card-38.png","Cards/card-39.png","Cards/card-40.png",
+  "Cards/card-41.png","Cards/card-42.png","Cards/card-43.png","Cards/card-44.png",
+  "Cards/card-45.png","Cards/card-46.png","Cards/card-47.png","Cards/card-48.png",
+  "Cards/card-49.png","Cards/card-50.png","Cards/card-51.png","Cards/card-52.png"
+];
+const RULE_FILES = ["rules-1.png", "rules-2.png"]; // 同 index.html 同層
+
+// 逐段編碼：空格 → %20、括號 → %28/%29，斜線保留
+const src = p => p.split("/").map(s => encodeURIComponent(s).replace(/[()]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase())).join("/");
+/* ====================================================== */
+
+const $ = id => document.getElementById(id);
+const card = $("card"), backFace = $("backFace"), cardFace = $("cardFace"), cardImg = $("cardImg"), missing = $("missing");
+const total = CARD_FILES.length;
+let deck = [], idx = -1; // idx -1 = 牌背
+
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function updateUI(){
+  $("count").textContent = "Card " + Math.max(idx+1,0) + " / " + total;
+  $("barFill").style.width = (Math.max(idx+1,0)/total*100) + "%";
+  const last = idx >= total-1;
+  $("nextBtn").textContent = idx < 0 ? "Start" : (last ? "Deck Finished" : "Next Card");
+  $("nextBtn").disabled = last;
+}
+function animate(){ card.classList.remove("enter"); void card.offsetWidth; card.classList.add("enter"); }
+
+function show(){
+  if (idx < 0){ backFace.hidden = false; cardFace.hidden = true; updateUI(); return; }
+  const file = deck[idx];
+  backFace.hidden = true; cardFace.hidden = false;
+  cardImg.classList.remove("broken");
+  cardImg.alt = "Card " + (idx+1);
+  cardImg.src = src(file);
+  missing.textContent = "找不到圖片：" + file;
+  animate(); updateUI();
+  // 預載下一張
+  if (idx+1 < total){ new Image().src = src(deck[idx+1]); }
+}
+cardImg.addEventListener("load", () => {
+  if (cardImg.naturalWidth) document.documentElement.style.setProperty("--r", (cardImg.naturalWidth/cardImg.naturalHeight).toFixed(4));
+});
+cardImg.addEventListener("error", () => cardImg.classList.add("broken"));
+
+function next(){ if (idx < total-1){ idx++; show(); } }
+function newDeck(){ deck = shuffle(CARD_FILES); idx = -1; show(); animate(); }
+
+card.addEventListener("click", () => { if (idx < 0) next(); else next(); });
+card.addEventListener("keydown", e => { if (e.key==="Enter"||e.key===" "){ e.preventDefault(); next(); }});
+$("nextBtn").addEventListener("click", next);
+$("shuffleBtn").addEventListener("click", newDeck);
+
+/* 說明書 */
+let page = 0;
+const modal = $("modal");
+function showPage(){
+  $("sheetImg").src = src(RULE_FILES[page]);
+  $("dots").textContent = (page+1) + " / " + RULE_FILES.length;
+  $("prevPage").disabled = page === 0;
+  $("nextPage").disabled = page === RULE_FILES.length-1;
+}
+function openRules(){ page = 0; showPage(); modal.classList.add("open"); }
+function closeRules(){ modal.classList.remove("open"); }
+function turn(d){ const n = page + d; if (n>=0 && n<RULE_FILES.length){ page = n; showPage(); } }
+$("helpBtn").addEventListener("click", openRules);
+$("closeBtn").addEventListener("click", closeRules);
+$("prevPage").addEventListener("click", () => turn(-1));
+$("nextPage").addEventListener("click", () => turn(1));
+modal.addEventListener("click", e => { if (e.target === modal) closeRules(); });
+document.addEventListener("keydown", e => {
+  if (modal.classList.contains("open")){
+    if (e.key==="Escape") closeRules();
+    if (e.key==="ArrowLeft") turn(-1);
+    if (e.key==="ArrowRight") turn(1);
+  }
+});
+// 左右滑動切頁
+let sx = null;
+$("page").addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, {passive:true});
+$("page").addEventListener("touchend", e => {
+  if (sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx; sx = null;
+  if (Math.abs(dx) > 50) turn(dx < 0 ? 1 : -1);
+});
+
+newDeck();
+</script>
+</body>
+</html>
